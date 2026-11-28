@@ -12,6 +12,9 @@
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
+/card
+  X-Robots-Tag: noindex, nofollow
+
 /painel.html
   X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow

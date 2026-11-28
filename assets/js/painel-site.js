@@ -122,7 +122,7 @@
   });
 
   /* ---------- robô ---------- */
-  const DECISAO = { publicado: ['st--pub', 'Publicada'], rascunho: ['st--ras', 'Rascunho'], descartado: ['st--desc', 'Descartada'], erro: ['st--desc', 'Erro'] };
+  const DECISAO = { instagram: ['st--pub', 'Instagram'], publicado: ['st--pub', 'Publicada'], rascunho: ['st--ras', 'Rascunho'], descartado: ['st--desc', 'Descartada'], erro: ['st--desc', 'Erro'] };
   async function carregarRobo() {
     const f = $('form[data-bloco="robo"]');
     try { if (!blocos) blocos = await api.blocos(); preencherForm(f, blocos.robo || {}); } catch (_) {}
@@ -329,6 +329,25 @@
       const d = await comandoRobo('/pulso'); const p = d.pulso || {};
       roboMsg(`Pulso atualizado (${(d.atualizados || []).join(', ') || 'nada novo'}): rio ${p.rio_nivel || '—'} · dólar ${p.dolar_valor || '—'} · gasolina ${p.extra_valor || '—'} · boi ${p.boi_valor || '—'}.${(d.erros || []).length ? ' Problemas: ' + d.erros.join(' | ') : ''}`, (d.erros || []).length ? 'err' : 'ok');
       blocos = null;
+    } catch (err) { roboMsg(err.message, 'err'); }
+    finally { e.target.disabled = false; }
+  });
+  $('[data-robo-ig-teste]').addEventListener('click', async () => {
+    roboMsg('Conferindo o Instagram…');
+    try { const d = await comandoRobo('/instagram-teste'); roboMsg(`Instagram conectado: @${d.conta}.${d.navegador ? '' : ' (Sem o navegador de artes: vai postar só a foto.)'}`, 'ok'); }
+    catch (err) { roboMsg(err.message, 'err'); }
+  });
+  $('[data-robo-ig-postar]').addEventListener('click', async e => {
+    e.target.disabled = true; roboMsg('Gerando a arte e postando no Instagram… (até 1 minuto)');
+    try {
+      // a postagem manual vale mesmo com o automático desligado: escolhe a mais recente ainda não postada
+      const lista = await api.recentes(20);
+      const vistos = new Set((await api.roboVistos(200)).filter(x => x.decisao === 'instagram').map(x => x.url));
+      const n = lista.find(x => !vistos.has('ig:' + x.id));
+      if (!n) return roboMsg('Todas as notícias recentes já foram para o Instagram.', 'ok');
+      const d = await comandoRobo('/instagram', { id: n.id });
+      roboMsg(`Postado no Instagram: “${d.titulo}”.${d.arte ? '' : ' (Sem arte: foi só a foto.)'}`, 'ok');
+      carregarRobo();
     } catch (err) { roboMsg(err.message, 'err'); }
     finally { e.target.disabled = false; }
   });

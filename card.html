@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Card · Origem 68</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <style>html,body{margin:0;background:#0D0806}canvas{display:block}</style>
+</head>
+<body>
+<!-- Página usada pelo robô para gerar a arte do Instagram: /card?n=<slug>&tema=escuro|claro -->
+<canvas id="card" width="1080" height="1350"></canvas>
+<script src="assets/js/ig-arte.js?v=17"></script>
+<script>
+(async function () {
+  const SUPA = 'https://vsfheoticrdosunjmhvo.supabase.co';
+  const CHAVE = 'sb_publishable_AcscqZ7XdNM1D6iOItPVRA_ZCiva2ZU';
+  window.CARD = { pronto: false, erro: '' };
+  try {
+    const p = new URLSearchParams(location.search);
+    const slug = p.get('n') || '';
+    const tema = p.get('tema') === 'claro' ? 'claro' : 'escuro';
+    const r = await fetch(`${SUPA}/rest/v1/noticias?select=titulo,linha_fina,editoria,municipio,foto_url&status=eq.publicado&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      { headers: { apikey: CHAVE } });
+    const n = (await r.json())[0];
+    if (!n) throw new Error('notícia não encontrada');
+    const A = window.O68Arte;
+    await A.fontes();
+    let img = null;
+    try { img = await A.carregarImg(n.foto_url); } catch (_) { img = null; }
+    A.desenhar(document.getElementById('card'), {
+      fmt: 'feed', h: 1350, tema, img, fx: 0.5, fy: 0.5, zoom: 1,
+      titulo: n.titulo, fina: n.linha_fina || '', tag: n.municipio || n.editoria || ''
+    }, null, false);
+    window.CARD.pronto = true;
+  } catch (e) { window.CARD.erro = String(e.message || e); }
+})();
+</script>
+</body>
+</html>

@@ -624,6 +624,13 @@
         <div class="f"><label>Publicação direta</label><select class="in" name="oficiais"><option value="publicar">Conforme cada fonte (abaixo)</option><option value="rascunho">Tudo vira rascunho para eu revisar</option></select></div>
         <div class="f"><label>Autor das matérias do robô</label><input class="in" name="autor" placeholder="Redação Origem 68"></div>
       </div>
+      <h2 style="margin-top:22px">Instagram automático</h2>
+      <div class="grid2">
+        <div class="f"><label>Postar as notícias no Instagram</label><select class="in" name="instagram"><option value="nao">Não</option><option value="sim">Sim, sozinho</option></select><small>De hora em hora (no minuto 47) o robô posta a notícia publicada mais recente que ainda não foi para o Instagram, com a arte do gerador.</small></div>
+        <div class="f"><label>Máximo de posts por dia</label><input class="in" name="instagram_max" type="number" min="1" max="25" placeholder="8"><small>Para não encher o feed dos seguidores. O Instagram permite até 25.</small></div>
+        <div class="f"><label>Tema da arte</label><select class="in" name="instagram_tema"><option value="escuro">Escuro</option><option value="claro">Claro</option></select></div>
+        <div class="f"><label>Editorias que não vão para o Instagram</label><input class="in" name="instagram_pular" placeholder="Ex.: Curiosidades, Tecnologia"><small>Separe por vírgula. Deixe vazio para postar todas.</small></div>
+      </div>
       <div class="p-save"><button class="btn btn--primary btn--sm">Salvar configuração</button><span class="msg"></span></div>
     </form>
     <div class="p-card" data-fontes>
@@ -646,11 +653,14 @@
         <button type="button" class="btn btn--ghost btn--sm" data-robo-pulso>Atualizar pulso agora</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-telegram>Conectar meu Telegram</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-canal>Conectar canal do Telegram</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-robo-ig-teste>Testar Instagram</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-robo-ig-postar>Postar no Instagram agora</button>
         <span class="msg" data-robo-msg></span>
       </div>
       <small style="display:block;margin-top:10px;color:var(--dim);line-height:1.6"><b>Meu Telegram</b> (avisos só para você): abra o seu robô no Telegram, mande um “oi” e clique em “Conectar meu Telegram”.<br>
         <b>Canal do Telegram</b> (público, para os leitores): crie o canal, adicione o robô como <b>administrador</b>, publique uma mensagem qualquer no canal e clique em “Conectar canal do Telegram”. Toda notícia publicada vai para lá com foto e link.<br>
-        <b>Pulso</b> (rio, dólar, gasolina e boi): o robô atualiza sozinho às 6h, 14h e 22h.</small>
+        <b>Pulso</b> (rio, dólar, gasolina e boi): o robô atualiza sozinho às 6h, 14h e 22h.<br>
+        <b>Instagram</b>: “Testar Instagram” confere se a conta está conectada; “Postar no Instagram agora” publica a próxima notícia da fila na hora (mesmo com o automático desligado).</small>
     </div>
     <div class="p-card">
       <h2>O que o robô leu por último</h2>
@@ -858,9 +868,10 @@
   iniciar();
 })();
 </script>
-<script src="assets/js/painel-site.js?v=16"></script>
+<script src="assets/js/painel-site.js?v=17"></script>
 <script src="assets/js/painel-extra.js?v=17"></script>
 <script src="assets/js/painel-dash.js?v=16"></script>
-<script src="assets/js/painel-insta.js?v=16"></script>
+<script src="assets/js/ig-arte.js?v=17"></script>
+<script src="assets/js/painel-insta.js?v=17"></script>
 </body>
 </html>
