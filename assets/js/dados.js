@@ -117,6 +117,10 @@
     async roboVistos() { return []; },
     async ofertas() { return []; },
     registrarVisita() {},
+    registrarAcesso() {},
+    presenca() {},
+    async audiencia() { throw new Error('A audiência só funciona conectada ao banco.'); },
+    async audienciaAgora() { throw new Error('A audiência só funciona conectada ao banco.'); },
     async estatisticas() { throw new Error('A visão geral só funciona conectada ao banco.'); },
     async registrarClique() {},
     async todasOfertas() { return []; },
@@ -222,6 +226,15 @@
     registrarVisita(pagina) {
       try { fetch(REST + 'rpc/registrar_visita', { method: 'POST', keepalive: true, headers: { apikey: cfg.supabaseChave, 'content-type': 'application/json' }, body: JSON.stringify({ p_pagina: pagina }) }); } catch (_) {}
     },
+    // audiência: página aberta (via /api/acesso, que soma cidade e aparelho) e sinal de presença
+    registrarAcesso(dados) {
+      try { fetch('/api/acesso', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(dados) }); } catch (_) {}
+    },
+    presenca(sessao, tipo, slug) {
+      try { fetch(REST + 'rpc/sinal_presenca', { method: 'POST', keepalive: true, headers: { apikey: cfg.supabaseChave, 'content-type': 'application/json' }, body: JSON.stringify({ p_sessao: sessao, p_tipo: tipo, p_slug: slug || null }) }); } catch (_) {}
+    },
+    async audiencia(desdeISO) { const c = await cliente(); return ok(await c.rpc('audiencia', { p_desde: desdeISO })); },
+    async audienciaAgora() { const c = await cliente(); return ok(await c.rpc('audiencia_agora')); },
     async estatisticas(desdeISO) {
       const c = await cliente(), dia = desdeISO.slice(0, 10);
       const [noticias, leituras, visitas, robo, inscritos, ofertas] = await Promise.all([

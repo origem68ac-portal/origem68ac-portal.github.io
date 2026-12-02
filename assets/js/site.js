@@ -142,6 +142,41 @@
       const hoje = new Date().toLocaleDateString('sv', { timeZone: 'America/Rio_Branco' });
       if (localStorage.getItem('o68-visitante') !== hoje) { localStorage.setItem('o68-visitante', hoje); api.registrarVisita('visitante'); }
     } catch (_) {}
+    audiencia(tipo);
+  }
+
+  /* ---------- Audiência: quem está no site agora e de onde veio (código aleatório, sem dado pessoal) ---------- */
+  function audiencia(tipo) {
+    const id = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    const guarda = (st, k, v) => { try { v === undefined ? null : st.setItem(k, v); return st.getItem(k); } catch (_) { return null; } };
+    let novo = false, v = guarda(localStorage, 'o68-vid');
+    if (!v) { v = id(); novo = true; guarda(localStorage, 'o68-vid', v); }
+    // a visita (sessão) termina depois de 30 minutos sem abrir página nem dar sinal
+    let s = null, agora = Date.now();
+    try { const x = JSON.parse(sessionStorage.getItem('o68-sessao') || 'null'); if (x && agora - x.t < 30 * 60e3) s = x; } catch (_) {}
+    const nova = !s;
+    if (nova) s = { id: id(), o: origemDaVisita() };
+    s.t = agora; guarda(sessionStorage, 'o68-sessao', JSON.stringify(s));
+    const slug = tipo === 'materia' ? new URLSearchParams(location.search).get('n') : null;
+    api.registrarAcesso({ v, s: s.id, tipo, slug, origem: s.o, novo: novo && nova });
+    const sinal = () => {
+      if (document.visibilityState !== 'visible') return;
+      api.presenca(s.id, tipo, slug);
+      s.t = Date.now(); guarda(sessionStorage, 'o68-sessao', JSON.stringify(s));
+    };
+    setInterval(sinal, 30e3);
+    document.addEventListener('visibilitychange', sinal);
+  }
+  function origemDaVisita() {
+    const utm = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase();
+    let host = ''; try { host = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (_) {}
+    const t = utm || host;
+    if (!t) return 'direto';
+    if (!utm && host === location.hostname) return 'direto';
+    const regras = [['google', /google\./], ['bing', /bing\.|msn\./], ['instagram', /instagram|^ig$/], ['facebook', /facebook|^fb|fb\.com/], ['whatsapp', /whatsapp|wa\.me/],
+      ['telegram', /telegram|t\.me/], ['twitter', /twitter|^x\.com|t\.co$/], ['youtube', /youtube|youtu\.be/], ['tiktok', /tiktok/]];
+    const r = regras.find(([, re]) => re.test(t));
+    return r ? r[0] : 'outros sites';
   }
 
   /* ---------- Busca ---------- */
