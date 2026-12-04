@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://vsfheoticrdosunjmhvo.supabase.co" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
-  <script src="assets/js/tema.js?v=16"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=16">
+  <script src="assets/js/tema.js?v=19"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=21">
   <style>
     body { min-height: 100vh; }
     .p-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 clamp(16px, 3vw, 28px); border-bottom: 1px solid var(--line); background: rgba(var(--bgc), .85); backdrop-filter: blur(14px); }
@@ -38,6 +38,8 @@
     .st { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
     .st--pub { background: rgba(60,190,110,.16); color: #2fa865; }
     .st--ras { background: rgba(var(--fg), .08); color: var(--muted); }
+    .st--rev { background: rgba(229,72,77,.14); color: #E5484D; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .p-conta { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #E5484D; color: #fff; font-size: 11px; font-weight: 800; margin-left: 4px; }
     .st--pos { background: rgba(255,93,10,.14); color: var(--accent-text); }
 
     .p-edit { padding: clamp(18px, 3vw, 36px); max-width: 980px; width: 100%; }
@@ -275,6 +277,7 @@
           <button class="is-on" data-f="todas">Todas</button>
           <button data-f="publicado">Publicadas</button>
           <button data-f="rascunho">Rascunhos</button>
+          <button data-f="revisar">Para revisar <span class="p-conta" data-conta-revisar hidden></span></button>
         </div>
       </div>
       <div class="p-items" data-itens></div>
@@ -490,7 +493,7 @@
         <div class="f"><label>Instagram (link)</label><input class="in" name="instagram" placeholder="https://instagram.com/…"></div>
         <div class="f"><label>YouTube (link)</label><input class="in" name="youtube" placeholder="https://youtube.com/@…"></div>
         <div class="f"><label>X / Twitter (link)</label><input class="in" name="x" placeholder="https://x.com/…"></div>
-        <div class="f"><label>Canal ou grupo de WhatsApp (link)</label><input class="in" name="whatsapp_canal" placeholder="https://whatsapp.com/channel/…"><small>Usado no botão “Receba no WhatsApp”.</small></div>
+        <div class="f"><label>Canal ou grupo de WhatsApp (link)</label><input class="in" name="whatsapp_canal" placeholder="https://whatsapp.com/channel/…"><small>Usado no ícone do WhatsApp no rodapé. (O botão do topo leva ao grupo do Telegram.)</small></div>
         <div class="f"><label>WhatsApp da redação (número)</label><input class="in" name="whatsapp_redacao" placeholder="68 99999-9999"><small>Usado em “Envie sua pauta”.</small></div>
         <div class="f"><label>E-mail da redação</label><input class="in" name="email_redacao" placeholder="redacao@…"></div>
       </div>
@@ -647,22 +650,26 @@
   <!-- ========== ROBÔ ========== -->
   <main class="p-cfg" data-aba-view="robo" hidden>
     <h1>Robô de notícias</h1>
-    <p class="sub">De hora em hora, o robô lê fontes do Acre, descarta o que é sensacionalista ou irrelevante e reescreve o resto com crédito da fonte. Fontes oficiais entram publicadas; as demais viram rascunho para você revisar.</p>
+    <p class="sub">De hora em hora, o robô lê fontes do Acre, descarta o que é sensacionalista, irrelevante ou repetido, reescreve com palavras próprias, cita e linka a fonte e <b>publica sozinho</b>. Só fica na <b>fila de revisão</b> (Notícias → Para revisar): acusação de crime com nome de pessoa, caso com menor de idade, mortes e tragédias e conteúdo eleitoral em período de campanha.</p>
     <form class="p-card" data-bloco="robo">
       <h2>Configuração</h2>
       <div class="grid2">
         <div class="f"><label>Robô</label><select class="in" name="ativo"><option value="sim">Ligado</option><option value="nao">Pausado</option></select></div>
         <div class="f"><label>Máximo de matérias por rodada</label><input class="in" name="max_rodada" type="number" min="1" max="4" placeholder="4"><small>De 1 a 4 (limite do plano grátis). O robô roda de hora em hora.</small></div>
         <div class="f"><label>Rigor do filtro</label><select class="in" name="rigor"><option value="normal">Normal: policial de rotina fica de fora</option><option value="leve">Leve: aceita policial informativo, barra só o chocante</option><option value="rigoroso">Rigoroso: quase nada de policial</option></select><small>Se o robô estiver barrando demais, use “Leve”.</small></div>
-        <div class="f"><label>Publicação direta</label><select class="in" name="oficiais"><option value="publicar">Conforme cada fonte (abaixo)</option><option value="rascunho">Tudo vira rascunho para eu revisar</option></select></div>
+        <div class="f"><label>Publicação</label><select class="in" name="oficiais"><option value="publicar">Automática: publica sozinho, segura só os casos sensíveis</option><option value="rascunho">Tudo vira rascunho para eu revisar</option></select><small>As regras de nunca copiar texto, sempre citar a fonte e não repetir notícia valem sempre.</small></div>
         <div class="f"><label>Autor das matérias do robô</label><input class="in" name="autor" placeholder="Redação Origem 68"></div>
       </div>
       <h2 style="margin-top:22px">Instagram automático</h2>
       <div class="grid2">
-        <div class="f"><label>Postar as notícias no Instagram</label><select class="in" name="instagram"><option value="nao">Não</option><option value="sim">Sim, sozinho</option></select><small>De hora em hora (no minuto 47) o robô posta a notícia publicada mais recente que ainda não foi para o Instagram, com a arte do gerador.</small></div>
-        <div class="f"><label>Máximo de posts por dia</label><input class="in" name="instagram_max" type="number" min="1" max="25" placeholder="8"><small>Para não encher o feed dos seguidores. O Instagram permite até 25.</small></div>
+        <div class="f"><label>Postar as notícias no Instagram</label><select class="in" name="instagram"><option value="sim">Sim, toda notícia publicada</option><option value="nao">Não</option></select><small>De hora em hora (no minuto 30) o robô posta até 3 notícias publicadas que ainda não foram para o Instagram, com a arte no padrão do portal e legenda curta chamando para o site.</small></div>
+        <div class="f"><label>Máximo de posts por dia</label><input class="in" name="instagram_max" type="number" min="1" max="100" placeholder="50"><small>Teto de segurança. O Instagram permite até 100 posts por dia pela API.</small></div>
         <div class="f"><label>Tema da arte</label><select class="in" name="instagram_tema"><option value="escuro">Escuro</option><option value="claro">Claro</option></select></div>
         <div class="f"><label>Editorias que não vão para o Instagram</label><input class="in" name="instagram_pular" placeholder="Ex.: Curiosidades, Tecnologia"><small>Separe por vírgula. Deixe vazio para postar todas.</small></div>
+      </div>
+      <h2 style="margin-top:22px">Origem 68 em vídeo e áudio</h2>
+      <div class="grid2">
+        <div class="f"><label>Troca automática</label><select class="in" name="midia_auto"><option value="sim">Sim: todo dia às 7h o robô escolhe 5 novos</option><option value="nao">Não: eu escolho (Capa e site)</option></select><small>Podcast, entrevista e entretenimento, com pelo menos 2 do Acre. Só vídeos oficiais do YouTube (ac24horas, TV Gazeta, TV Rio Branco, ContilNet, AC Podcast, Governo, Prefeitura, Roda Viva, Podpah, Inteligência Ltda, Manual do Mundo, Porta dos Fundos).</small></div>
       </div>
       <div class="p-save"><button class="btn btn--primary btn--sm">Salvar configuração</button><span class="msg"></span></div>
     </form>
@@ -683,7 +690,8 @@
       <div class="p-save">
         <button type="button" class="btn btn--primary btn--sm" data-robo-rodar>Rodar agora</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-fotos>Trocar imagens de IA por fotos reais</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-robo-pulso>Atualizar pulso agora</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-robo-pulso>Atualizar indicadores agora</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-robo-midia>Trocar vídeos e áudios agora</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-telegram>Conectar meu Telegram</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-canal>Conectar canal do Telegram</button>
         <button type="button" class="btn btn--ghost btn--sm" data-robo-ig-teste>Testar Instagram</button>
@@ -692,7 +700,8 @@
       </div>
       <small style="display:block;margin-top:10px;color:var(--dim);line-height:1.6"><b>Meu Telegram</b> (avisos só para você): abra o seu robô no Telegram, mande um “oi” e clique em “Conectar meu Telegram”.<br>
         <b>Canal do Telegram</b> (público, para os leitores): crie o canal, adicione o robô como <b>administrador</b>, publique uma mensagem qualquer no canal e clique em “Conectar canal do Telegram”. Toda notícia publicada vai para lá com foto e link.<br>
-        <b>Pulso</b> (rio, dólar, gasolina e boi): o robô atualiza sozinho às 6h, 14h e 22h.<br>
+        <b>Indicadores</b> (nível do rio, dólar e gasolina): o robô atualiza sozinho às 7h, 11h30 e 15h30 (horário do Acre). Clima e qualidade do ar se atualizam sozinhos no site.<br>
+        <b>Vídeo e áudio</b>: troca sozinho todo dia às 7h.<br>
         <b>Instagram</b>: “Testar Instagram” confere se a conta está conectada; “Postar no Instagram agora” publica a próxima notícia da fila na hora (mesmo com o automático desligado).</small>
     </div>
     <div class="p-card">
@@ -710,8 +719,8 @@
   </main>
 </div>
 
-<script src="assets/js/config.js?v=16"></script>
-<script src="assets/js/dados.js?v=18"></script>
+<script src="assets/js/config.js?v=19"></script>
+<script src="assets/js/dados.js?v=19"></script>
 <script>
 (function () {
   const { api, modo, util } = window.O68;
@@ -719,7 +728,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const form = $('[data-form]');
   const campos = ['titulo', 'linha_fina', 'editoria', 'municipio', 'posicao', 'foto_credito', 'corpo', 'autor', 'slug', 'fonte_nome', 'fonte_url'];
-  let lista = [], atual = null, filtro = 'todas', slugManual = false, fotoUrl = '', sujo = false;
+  let lista = [], atual = null, filtro = 'todas', slugManual = false, fotoUrl = '', sujo = false, revisar = {};
 
   // ---------- tema ----------
   const root = document.documentElement;
@@ -764,12 +773,19 @@
   // ---------- lista ----------
   async function carregar() {
     try { lista = await api.todas(); } catch (e) { lista = []; msg(e.message, 'err'); }
+    // fila de revisão: o robô anota o motivo no registro do que leu
+    try {
+      revisar = {};
+      (await api.roboRevisao()).forEach(v => { revisar[v.url] = String(v.motivo || '').replace(/^para revisar:\s*/, ''); });
+    } catch (_) {}
+    const nRev = lista.filter(n => n.status === 'rascunho' && revisar[n.fonte_url]).length;
+    const cRev = $('[data-conta-revisar]'); cRev.textContent = nRev; cRev.hidden = !nRev;
     desenharLista();
   }
   function desenharLista() {
     const busca = $('[data-busca]').value.trim();
     const q = busca ? util.slugify(busca).replace(/-/g, ' ') : '';
-    const itens = lista.filter(n => (filtro === 'todas' || n.status === filtro) && (!q || util.slugify(n.titulo).replace(/-/g, ' ').includes(q)));
+    const itens = lista.filter(n => (filtro === 'todas' || (filtro === 'revisar' ? n.status === 'rascunho' && revisar[n.fonte_url] : n.status === filtro)) && (!q || util.slugify(n.titulo).replace(/-/g, ' ').includes(q)));
     $('[data-itens]').innerHTML = itens.length ? itens.map(n => `
       <button class="p-item ${atual && atual.id === n.id ? 'is-on' : ''}" data-id="${util.esc(n.id)}">
         <b>${util.esc(n.titulo)}</b>
@@ -777,6 +793,7 @@
           <span class="st ${n.status === 'publicado' ? 'st--pub">Publicada' : 'st--ras">Rascunho'}</span>
           ${n.posicao !== 'normal' ? `<span class="st st--pos">${n.posicao === 'manchete' ? 'Manchete' : 'Destaque'}</span>` : ''}
           ${n.origem === 'robo' ? '<span class="st st--robo">Robô</span>' : ''}
+          ${n.status === 'rascunho' && revisar[n.fonte_url] ? `<span class="st st--rev" title="${util.esc(revisar[n.fonte_url])}">Revisar: ${util.esc(revisar[n.fonte_url])}</span>` : ''}
           <span>${util.esc(n.editoria)}</span><span>${util.tempoRelativo(n.publicado_em || n.criado_em)}</span>
         </small>
       </button>`).join('') : '<div class="empty">Nenhuma notícia encontrada.</div>';
@@ -901,11 +918,11 @@
   iniciar();
 })();
 </script>
-<script src="assets/js/painel-site.js?v=18"></script>
-<script src="assets/js/painel-extra.js?v=17"></script>
-<script src="assets/js/painel-dash.js?v=16"></script>
-<script src="assets/js/painel-audiencia.js?v=18"></script>
-<script src="assets/js/ig-arte.js?v=17"></script>
-<script src="assets/js/painel-insta.js?v=17"></script>
+<script src="assets/js/painel-site.js?v=19"></script>
+<script src="assets/js/painel-extra.js?v=19"></script>
+<script src="assets/js/painel-dash.js?v=19"></script>
+<script src="assets/js/painel-audiencia.js?v=19"></script>
+<script src="assets/js/ig-arte.js?v=19"></script>
+<script src="assets/js/painel-insta.js?v=19"></script>
 </body>
 </html>

@@ -115,6 +115,7 @@
     async inscrever() {},
     async inscritos() { return []; },
     async roboVistos() { return []; },
+    async roboRevisao() { return []; },
     async ofertas() { return []; },
     registrarVisita() {},
     registrarAcesso() {},
@@ -222,6 +223,7 @@
     },
     async inscritos() { const c = await cliente(); return ok(await c.from('inscritos').select('email,criado_em').order('criado_em', { ascending: false }).limit(5000)); },
     async roboVistos(limite = 60) { const c = await cliente(); return ok(await c.from('robo_vistos').select('*').order('criado_em', { ascending: false }).limit(limite)); },
+    async roboRevisao() { const c = await cliente(); return ok(await c.from('robo_vistos').select('url,motivo').eq('decisao', 'revisao').order('criado_em', { ascending: false }).limit(500)); },
     // ---------- estatísticas ----------
     registrarVisita(pagina) {
       try { fetch(REST + 'rpc/registrar_visita', { method: 'POST', keepalive: true, headers: { apikey: cfg.supabaseChave, 'content-type': 'application/json' }, body: JSON.stringify({ p_pagina: pagina }) }); } catch (_) {}

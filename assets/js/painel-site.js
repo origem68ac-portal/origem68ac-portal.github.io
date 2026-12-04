@@ -122,7 +122,7 @@
   });
 
   /* ---------- robô ---------- */
-  const DECISAO = { instagram: ['st--pub', 'Instagram'], publicado: ['st--pub', 'Publicada'], rascunho: ['st--ras', 'Rascunho'], descartado: ['st--desc', 'Descartada'], erro: ['st--desc', 'Erro'] };
+  const DECISAO = { revisao: ['st--rev', 'Para revisar'], instagram: ['st--pub', 'Instagram'], publicado: ['st--pub', 'Publicada'], rascunho: ['st--ras', 'Rascunho'], descartado: ['st--desc', 'Descartada'], erro: ['st--desc', 'Erro'] };
   async function carregarRobo() {
     const f = $('form[data-bloco="robo"]');
     try { if (!blocos) blocos = await api.blocos(); preencherForm(f, blocos.robo || {}); } catch (_) {}
@@ -161,7 +161,7 @@
   function linhaFonte(f = {}, aberto = false) {
     const el = document.createElement('div');
     const tipo = f.tipo || 'portal';
-    const pub = f.publicar || (tipo === 'oficial' ? 'sim' : 'nao');
+    const pub = f.publicar || 'sim'; // liberdade 8 de 10: toda fonte publica direto, salvo se o editor mudar
     el.className = 'fonte' + (f.ativo === 'nao' ? ' is-off' : '');
     el.draggable = true;
     el.innerHTML = `
@@ -324,17 +324,17 @@
     catch (err) { roboMsg(err.message, 'err'); }
   });
   $('[data-robo-pulso]').addEventListener('click', async e => {
-    e.target.disabled = true; roboMsg('Pesquisando rio, dólar, gasolina e boi… (até 30 segundos)');
+    e.target.disabled = true; roboMsg('Pesquisando rio, dólar e gasolina… (até 30 segundos)');
     try {
       const d = await comandoRobo('/pulso'); const p = d.pulso || {};
-      roboMsg(`Pulso atualizado (${(d.atualizados || []).join(', ') || 'nada novo'}): rio ${p.rio_nivel || '—'} · dólar ${p.dolar_valor || '—'} · gasolina ${p.extra_valor || '—'} · boi ${p.boi_valor || '—'}.${(d.erros || []).length ? ' Problemas: ' + d.erros.join(' | ') : ''}`, (d.erros || []).length ? 'err' : 'ok');
+      roboMsg(`Indicadores atualizados (${(d.atualizados || []).join(', ') || 'nada novo'}): rio ${p.rio_nivel || '—'} · dólar ${p.dolar_valor || '—'} · gasolina ${p.extra_valor || '—'}.${(d.erros || []).length ? ' Problemas: ' + d.erros.join(' | ') : ''}`, (d.erros || []).length ? 'err' : 'ok');
       blocos = null;
     } catch (err) { roboMsg(err.message, 'err'); }
     finally { e.target.disabled = false; }
   });
   $('[data-robo-ig-teste]').addEventListener('click', async () => {
     roboMsg('Conferindo o Instagram…');
-    try { const d = await comandoRobo('/instagram-teste'); roboMsg(`Instagram conectado: @${d.conta}.${d.navegador ? '' : ' (Sem o navegador de artes: vai postar só a foto.)'}`, 'ok'); }
+    try { const d = await comandoRobo('/instagram-teste'); roboMsg(`Instagram conectado: @${d.conta}${d.pagina ? ` (página do Facebook “${d.pagina}”)` : ''}.${d.navegador ? '' : ' (Sem o navegador de artes: vai postar só a foto.)'}`, 'ok'); }
     catch (err) { roboMsg(err.message, 'err'); }
   });
   $('[data-robo-ig-postar]').addEventListener('click', async e => {
@@ -346,8 +346,17 @@
       const n = lista.find(x => !vistos.has('ig:' + x.id));
       if (!n) return roboMsg('Todas as notícias recentes já foram para o Instagram.', 'ok');
       const d = await comandoRobo('/instagram', { id: n.id });
-      roboMsg(`Postado no Instagram: “${d.titulo}”.${d.arte ? '' : ' (Sem arte: foi só a foto.)'}`, 'ok');
+      roboMsg(`Postado no Instagram: “${d.titulo}”.${d.arte ? '' : ' (Sem arte: foi só a foto.)'}${d.link ? ' ' + d.link : ''}`, 'ok');
       carregarRobo();
+    } catch (err) { roboMsg(err.message, 'err'); }
+    finally { e.target.disabled = false; }
+  });
+  $('[data-robo-midia]').addEventListener('click', async e => {
+    e.target.disabled = true; roboMsg('Procurando vídeos e podcasts novos… (até 30 segundos)');
+    try {
+      const d = await comandoRobo('/midia');
+      if (d.erro) throw new Error(d.erro);
+      roboMsg(`Seção trocada: ${(d.itens || []).map(x => x.canal).join(', ')}.`, 'ok'); blocos = null;
     } catch (err) { roboMsg(err.message, 'err'); }
     finally { e.target.disabled = false; }
   });

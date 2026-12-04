@@ -106,6 +106,7 @@
   }
   const secaoUltimas = document.querySelector('[data-card="u1"]')?.closest('section');
   if (secaoUltimas) secaoUltimas.hidden = !resto.length; // sem notícias suficientes, esconde "Últimas"
+  encherUltimas(resto.slice(15));
 
   // Mais lidas (se ainda não há leituras, mostra as mais recentes)
   const ol = $('[data-mais-lidas]');
@@ -150,17 +151,46 @@
         <div class="grid-news">${esp.map(n => `<a href="${link(n)}" class="card col-3">${fotoHTML(n)}<h3>${esc(n.titulo)}</h3>${quando(n)}</a>`).join('')}</div>
       </div></div></section>` : '';
     }
+    // cada editoria: as recentes que ainda não apareceram; se forem poucas, busca as mais antigas dela
+    const cands = ordem.filter(ed => ed !== 'Esporte Acreano').map(ed => ({ ed, itens: lista.filter(n => n.editoria === ed && !vistos.has(n.id)) }));
+    await Promise.all(cands.filter(c => c.itens.length < 8).slice(0, 16).map(async c => {
+      try {
+        const ids = new Set(c.itens.map(n => n.id));
+        c.itens.push(...(await api.lista({ editoria: c.ed, limite: 12 })).itens.filter(n => !ids.has(n.id)));
+      } catch (_) {}
+    }));
     const secoes = [];
-    for (const ed of ordem) {
-      if (ed === 'Esporte Acreano') continue;
-      const itens = lista.filter(n => n.editoria === ed && !vistos.has(n.id)).slice(0, 5);
-      if (itens.length < 2) continue;
+    for (const c of cands) {
+      const disp = c.itens.filter(n => !vistos.has(n.id));
+      if (disp.length < 2) continue;
+      const itens = disp.slice(0, 5);
       itens.forEach(n => vistos.add(n.id));
-      secoes.push(secaoHTML(ed, itens, secoes.length));
+      secoes.push({ ed: c.ed, itens, fila: disp.slice(5), html: secaoHTML(c.ed, itens, secoes.length) });
       if (secoes.length >= 14) break;
     }
-    box1.innerHTML = secoes.slice(0, 3).join('');
-    box2.innerHTML = secoes.slice(3).join('');
+    box1.innerHTML = secoes.slice(0, 3).map(x => x.html).join('');
+    box2.innerHTML = secoes.slice(3).map(x => x.html).join('');
+    // nenhuma editoria com buraco: completa a coluna mais curta com mais notícias da mesma editoria
+    const nivelarSecoes = () => {
+      [...box1.children, ...box2.children].forEach((el, k) => {
+        const sec = secoes[k]; if (!sec) return;
+        el.querySelectorAll('.is-extra').forEach(e => { const n = sec.usadas && sec.usadas.shift(); if (n) { vistos.delete(n.id); sec.fila.unshift(n); } e.remove(); });
+        sec.usadas = [];
+        const cols = el.querySelectorAll(':scope .grid-news > .stack');
+        if (cols.length !== 2) return;
+        const [a, b] = cols;
+        const [curta, alta] = fundo(a) < fundo(b) ? [a, b] : [b, a];
+        const us = nivelar(curta, alta, sec.fila, n => cardLinha(n, n.municipio || sec.ed));
+        us.forEach(n => vistos.add(n.id)); sec.usadas = us;
+        // sem notícias suficientes para nivelar: as que existem ficam lado a lado, sem vão
+        if (ladoALado(curta, alta) && fundo(alta) - fundo(curta) > 140) {
+          const todas = [...sec.itens, ...us], larg = todas.length >= 4 ? 3 : todas.length === 3 ? 4 : 6;
+          el.querySelector('.grid-news').className = 'grid-news';
+          el.querySelector('.grid-news').innerHTML = todas.slice(0, 4).map(n => `<a href="${link(n)}" class="card col-${larg}">${fotoHTML(n)}<h3>${esc(n.titulo)}</h3>${quando(n)}</a>`).join('');
+        }
+      });
+    };
+    nivelarSecoes();
 
     // Mais notícias: o que sobrou, 12 por vez
     if (!mais) return;
@@ -183,11 +213,53 @@
     btn.onclick = async () => { btn.disabled = true; await mostrar(); btn.disabled = false; };
     await mostrar();
   }
+  /* ---------- sem buracos: a coluna mais curta recebe notícias até nivelar com a vizinha ----------
+     Só quando as duas colunas estão lado a lado (no celular elas empilham e não há buraco). */
+  function fundo(el) {
+    const k = [...el.children].filter(c => !c.hidden && c.getClientRects().length);
+    return k.length ? Math.max(...k.map(c => c.getBoundingClientRect().bottom)) : el.getBoundingClientRect().top;
+  }
+  function ladoALado(a, b) {
+    return !!(a.offsetParent && b.offsetParent) && Math.abs(a.getBoundingClientRect().top - b.getBoundingClientRect().top) < 6
+      && Math.abs(a.getBoundingClientRect().left - b.getBoundingClientRect().left) > 40;
+  }
+  function nivelar(curta, alta, fila, criar, porVez = 1, antes = null) {
+    const usados = [];
+    if (!curta || !alta || !ladoALado(curta, alta)) return usados;
+    for (let volta = 0; volta < 12 && fila.length >= porVez; volta++) {
+      const falta = fundo(alta) - fundo(curta);
+      if (falta <= 30) break;
+      const lote = fila.splice(0, porVez);
+      const els = lote.map(n => {
+        const t = document.createElement('template'); t.innerHTML = criar(n).trim();
+        const el = t.content.firstElementChild; el.classList.add('is-extra');
+        curta.insertBefore(el, antes && antes.parentNode === curta ? antes : null);
+        return el;
+      });
+      // passou muito do ponto? desfaz: melhor um vão pequeno do que a coluna sobrando
+      if (fundo(curta) - fundo(alta) > falta) { els.forEach(e => e.remove()); fila.unshift(...lote); break; }
+      usados.push(...lote);
+    }
+    return usados;
+  }
+  function cardLinha(n, rot) { return `<a href="${link(n)}" class="card card--row">${fotoHTML(n)}<div><h3>${esc(n.titulo)}</h3><div class="meta" style="margin-top:6px"><span>${esc(rot || n.municipio || n.editoria)}</span><span>${tempoRelativo(n.publicado_em)}</span></div></div></a>`; }
+  function cardPeq(n) { return `<a href="${link(n)}" class="card col-4">${fotoHTML(n, `<span class="card__tag"><span class="tag">${esc(n.editoria)}</span></span>`)}<h3>${esc(n.titulo)}</h3><div class="meta"><span>${tempoRelativo(n.publicado_em)}</span><span>${minutosLeitura(n.corpo)} min</span></div></a>`; }
+  // Últimas: mais notícias embaixo do bloco da esquerda (de 3 em 3) e, se precisar, na coluna do anúncio
+  function encherUltimas(fila) {
+    document.querySelectorAll('#ultimas .is-extra').forEach(e => e.remove());
+    const esq = $('.ultimas-esq'), dir = $('#ultimas .col-4.stack');
+    if (!esq || !dir) return;
+    fila = fila.slice();
+    const a = nivelar(esq, dir, fila, cardPeq, 3);
+    const b = nivelar(dir, esq, fila, n => cardLinha(n), 1, dir.querySelector(':scope > .ad'));
+    [...a, ...b].forEach(n => naCapa.add(n.id));
+  }
+
   function quando(n) { return `<div class="meta"><span>${esc(n.municipio || n.editoria)}</span><span>${tempoRelativo(n.publicado_em)}</span></div>`; }
   function cardMais(n) { return `<a href="${link(n)}" class="card col-3">${fotoHTML(n, `<span class="card__tag"><span class="tag">${esc(n.editoria)}</span></span>`)}<h3>${esc(n.titulo)}</h3>${quando(n)}</a>`; }
   function secaoHTML(ed, itens, i) {
     const [p, ...outros] = itens;
-    const grande = `<a href="${link(p)}" class="card col-6 card--grande">${fotoHTML(p)}<h3>${esc(p.titulo)}</h3>${p.linha_fina ? `<p>${esc(p.linha_fina)}</p>` : ''}${quando(p)}</a>`;
+    const grande = `<div class="col-6 stack coluna-grande"><a href="${link(p)}" class="card card--grande">${fotoHTML(p)}<h3>${esc(p.titulo)}</h3>${p.linha_fina ? `<p>${esc(p.linha_fina)}</p>` : ''}${quando(p)}</a></div>`;
     const linhas = `<div class="col-6 stack">${outros.map(n => `<a href="${link(n)}" class="card card--row">${fotoHTML(n)}<div><h3>${esc(n.titulo)}</h3><div class="meta" style="margin-top:6px"><span>${esc(n.municipio || ed)}</span><span>${tempoRelativo(n.publicado_em)}</span></div></div></a>`).join('')}</div>`;
     // varia o desenho para a página não ficar repetitiva: grande à esquerda, grande à direita, ou 4 em linha
     const corpo = i % 3 === 2 && itens.length >= 4
@@ -205,15 +277,16 @@
   // Pulso do dia
   const pulso = $('[data-pulso]');
   if (pulso) {
-    const item = (icone, valor, texto) => `<div class="pulse__item"><span class="pulse__icon"><svg><use href="#i-${icone}"/></svg></span><div><b>${esc(valor)}</b><small>${esc(texto)}</small></div></div>`;
+    // cada indicador: rótulo curto, valor e um detalhe discreto (o texto inteiro fica no "title")
+    const item = (icone, rotulo, valor, texto) => `<div class="pulse__item" title="${esc(texto)}"><span class="pulse__icon"><svg><use href="#i-${icone}"/></svg></span><div><span class="pulse__rot">${esc(rotulo)}</span><b>${esc(valor)}</b><small>${esc(texto)}</small></div></div>`;
+    const curto = s => String(s || '').replace(/^(Rio Acre em Rio Branco|Dólar comercial|Dólar|Gasolina comum no Acre)\s*·\s*/i, '');
     const desenhar = clima => {
       const p = b.pulso || {}, itens = [];
-      if (clima) itens.push(item('sun', `${clima.max}° / ${clima.min}°`, `Rio Branco · ${clima.ceu}${clima.chuva != null ? ` · chuva ${clima.chuva}%` : ''}`));
-      if (clima && clima.pm25 != null) itens.push(item('flame', `Ar: ${window.O68.qualidadeAr(clima.pm25)}`, `Fumaça (MP2,5): ${clima.pm25} µg/m³ em Rio Branco`));
-      if (p.rio_nivel) itens.push(item('drop', p.rio_nivel, p.rio_info || 'Rio Acre em Rio Branco'));
-      if (p.boi_valor) itens.push(item('coin', p.boi_valor, p.boi_info || 'Arroba do boi'));
-      if (p.extra_valor) itens.push(item('bus', p.extra_valor, p.extra_info || ''));
-      if (p.dolar_valor) itens.push(item('coin', p.dolar_valor, p.dolar_info || 'Dólar comercial'));
+      if (clima) itens.push(item('sun', 'Clima', `${clima.max}° / ${clima.min}°`, `${clima.ceu}${clima.chuva != null ? ` · chuva ${clima.chuva}%` : ''}`));
+      if (clima && clima.pm25 != null) itens.push(item('wind', 'Qualidade do ar', window.O68.qualidadeAr(clima.pm25), `MP2,5: ${clima.pm25} µg/m³`));
+      if (p.rio_nivel) itens.push(item('drop', 'Nível do rio', p.rio_nivel, curto(p.rio_info) || 'Rio Acre em Rio Branco'));
+      if (p.extra_valor) itens.push(item('fuel', 'Gasolina', p.extra_valor, curto(p.extra_info) || 'média no Acre'));
+      if (p.dolar_valor) itens.push(item('coin', 'Dólar', p.dolar_valor, curto(p.dolar_info) || 'comercial'));
       pulso.innerHTML = itens.join('');
       pulso.style.setProperty('--n', Math.max(1, itens.length));
       pulso.hidden = !itens.length;

@@ -1,9 +1,10 @@
-/* Origem 68 — "stories" das ofertas: bolinha flutuante com anel colorido (como no Instagram).
-   O anel fica colorido enquanto houver oferta que a pessoa ainda não viu; tocar abre as ofertas
-   uma a uma, em tela cheia, passando sozinhas a cada 6 segundos. */
+/* Origem 68 — ofertas em "stories": fileira de bolinhas no topo da capa, uma por oferta, com anel
+   colorido (como no Instagram). O anel fica colorido enquanto a pessoa não viu a oferta; tocar abre
+   as ofertas uma a uma, em tela cheia, passando sozinhas a cada 6 segundos. */
 (async function () {
   const { api, util } = window.O68 || {};
-  if (!api || !api.ofertas) return;
+  const fileira = document.querySelector('[data-stories]');
+  if (!api || !api.ofertas || !fileira) return;
   let ofertas = [];
   try { ofertas = (await api.ofertas(15)).filter(o => o.imagem_url && util.linkSeguro(o.link)); } catch (_) { return; }
   if (!ofertas.length) return;
@@ -17,20 +18,19 @@
   const esc = util.esc;
   const preco = v => v == null || v === '' ? '' : (isNaN(+v) ? String(v) : 'R$ ' + Number(v).toFixed(2).replace('.', ','));
 
-  // bolinha flutuante
-  const bola = document.createElement('button');
-  bola.type = 'button';
-  bola.className = 'story-bola';
-  bola.setAttribute('aria-label', 'Ver ofertas do dia');
+  // fileira de bolinhas: as que a pessoa ainda não viu vêm primeiro, com o anel colorido
+  const rotulo = o => String(o.titulo || o.loja || 'Oferta').replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
   const desenharBola = () => {
-    const n = novas(), capa = ofertas.find(o => !vistas.has(o.id)) || ofertas[0];
-    bola.classList.toggle('is-vista', !n);
-    bola.innerHTML = `<span class="story-bola__anel"><img src="${esc(img(capa.imagem_url, 160))}" alt="" onerror="this.style.visibility='hidden'"></span>
-      <span class="story-bola__txt">Ofertas</span>${n ? `<span class="story-bola__n">${n > 9 ? '9+' : n}</span>` : ''}`;
+    const ordem = ofertas.map((o, k) => ({ o, k })).sort((a, b) => vistas.has(a.o.id) - vistas.has(b.o.id) || a.k - b.k);
+    fileira.innerHTML = `<span class="stories__titulo">Ofertas<br><b>do dia</b></span>` + ordem.map(({ o, k }, pos) => `
+      <button type="button" class="story-item${vistas.has(o.id) ? ' is-vista' : ''}" data-story="${k}" style="--d:${pos * 60}ms" aria-label="Oferta: ${esc(o.titulo)}">
+        <span class="story-item__anel"><img src="${esc(img(o.imagem_url, 140))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+        <span class="story-item__txt">${esc(rotulo(o))}</span>
+      </button>`).join('') + `<a class="story-item story-item--todas" href="ofertas.html"><span class="story-item__anel"><svg><use href="#i-arrow"/></svg></span><span class="story-item__txt">Ver todas</span></a>`;
+    fileira.hidden = false;
   };
   desenharBola();
-  document.body.appendChild(bola);
-  requestAnimationFrame(() => bola.classList.add('is-on'));
+  fileira.addEventListener('click', e => { const b = e.target.closest('[data-story]'); if (b) abrir(+b.dataset.story); });
 
   // visualizador
   let tela = null, i = 0, timer = null, t0 = 0, pausado = false, restante = 6000;
@@ -105,5 +105,4 @@
       timer = setTimeout(() => ir(i + 1), Math.max(0, restante));
     }
   }
-  bola.addEventListener('click', () => { const k = ofertas.findIndex(o => !vistas.has(o.id)); abrir(k < 0 ? 0 : k); });
 })();
