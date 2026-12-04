@@ -360,6 +360,7 @@
     } catch (err) { roboMsg(err.message, 'err'); }
     finally { e.target.disabled = false; }
   });
+  window.O68.comandoRobo = comandoRobo;
   window.O68.divulgarTelegram = id => comandoRobo('/divulgar', { id }).catch(() => null);
   $('[data-robo-telegram]').addEventListener('click', async () => {
     roboMsg('Conectando…');

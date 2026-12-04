@@ -79,6 +79,35 @@
   $('[data-ig-baixar]').addEventListener('click', async () => {
     msg('Gerando…'); msg(await compartilharOuBaixar([await imagem(est.fmt, est.tema)]), 'ok');
   });
+  // posta direto no Instagram o card como está na prévia (feed ajustado para 4:5, que é o limite do Instagram)
+  async function cardParaPostar() {
+    await fontes();
+    const cv = document.createElement('canvas');
+    desenhar(cv, opcoes(), null, false);
+    if (est.fmt !== 'feed') return paraBlob(cv);
+    const out = document.createElement('canvas'); out.width = 1080; out.height = 1350;
+    const g = out.getContext('2d');
+    const [r, gg, b] = cv.getContext('2d').getImageData(2, 2, 1, 1).data;
+    g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(0, 0, 1080, 1350);
+    const w = Math.round(cv.width * 1350 / cv.height);
+    g.drawImage(cv, Math.round((1080 - w) / 2), 0, w, 1350);
+    return paraBlob(out);
+  }
+  $('[data-ig-postar]').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    if (est.fmt === 'reels') return msg('Para postar agora, escolha Feed ou Stories. O vídeo do Reels ainda precisa ser baixado e postado pelo app.', 'err');
+    if (!window.O68.comandoRobo) return msg('O robô não está disponível neste painel.', 'err');
+    const onde = est.fmt === 'stories' ? 'nos stories' : 'no feed';
+    if (!confirm(`Publicar este card ${onde} do Instagram do Origem 68 agora?`)) return;
+    btn.disabled = true; msg('Enviando a imagem e postando… (até 1 minuto)');
+    try {
+      const blob = await cardParaPostar();
+      const url = await api.enviarArquivo(new File([blob], nomeArq(est.fmt, est.tema, 'jpg'), { type: 'image/jpeg' }), 'instagram');
+      const d = await window.O68.comandoRobo('/instagram-imagem', { imagem: url, legenda: $('[data-ig-legenda]').value, stories: est.fmt === 'stories', id: est.n && est.n.id || null });
+      msg(`Postado no Instagram ${onde}!${d.link ? ' ' + d.link : ''}`, 'ok');
+    } catch (err) { msg(err.message, 'err'); }
+    finally { btn.disabled = false; }
+  });
   $('[data-ig-todos]').addEventListener('click', async () => {
     msg('Gerando as 4 imagens…');
     const arqs = [];
