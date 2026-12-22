@@ -35,10 +35,10 @@
       }
       const tag = $('.logo__tag', logo); if (tag && m.tagline) tag.textContent = m.tagline;
     });
-    const nome = (n1 + (n2 ? ' ' + n2 : '')).trim();
-    if (nome) {
-      $$('.footer__word').forEach(w => { w.textContent = (n1 + n2).toUpperCase(); });
-      if (!document.title.includes(nome)) document.title = document.title.replace(/Origem 68/g, nome);
+    const p1 = n1 || 'Origem', p2 = n2 || '68', nome = p1 + ' ' + p2; // campo vazio no painel = o nome padrão, igual ao logo
+    if (n1 || n2) {
+      $$('.footer__word').forEach(w => { w.textContent = (p1 + p2).toUpperCase(); });
+      if (!document.title.toLowerCase().includes(nome.toLowerCase())) document.title = document.title.replace(/Origem 68/g, nome);
     }
     const fav = util.linkSeguro(m.favicon_url);
     if (fav) { const l = $('link[rel="icon"]'); if (l) { l.href = fav; l.removeAttribute('type'); } }
