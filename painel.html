@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://vsfheoticrdosunjmhvo.supabase.co" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
   <script src="assets/js/tema.js?v=19"></script>
-  <link rel="stylesheet" href="assets/css/style.css?v=21">
+  <link rel="stylesheet" href="assets/css/style.css?v=22">
   <style>
     body { min-height: 100vh; }
     .p-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 clamp(16px, 3vw, 28px); border-bottom: 1px solid var(--line); background: rgba(var(--bgc), .85); backdrop-filter: blur(14px); }
@@ -197,6 +197,14 @@
     .fonte__res.is-ok { color: var(--text); } .fonte__res.is-err { color: #e5484d; }
     .fonte__res ul { margin: 4px 0 0 18px; }
     @media (max-width: 900px) { .kanban { grid-template-columns: repeat(4, 78vw); scroll-snap-type: x mandatory; } .kanban__col { scroll-snap-align: start; } }
+    .tab-precos { display: grid; gap: 8px; }
+    .tab-precos__l { display: grid; grid-template-columns: minmax(0, 1fr) 130px 130px; gap: 10px; align-items: center; } .tab-precos__l.is-off .in { opacity: .4; }
+    .tab-precos__l label { display: flex; gap: 10px; align-items: center; font-size: 14.5px; font-weight: 600; cursor: pointer; } .tab-precos__l label small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+    .tab-precos__h { font-size: 12.5px; color: var(--muted); margin-top: 8px; } .tab-precos__h b { color: var(--text); font-size: 14px; }
+    @media (max-width: 640px) { .tab-precos__l { grid-template-columns: 1fr 1fr; } .tab-precos__l > :first-child { grid-column: 1 / -1; } }
+    .pol__agora { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; margin-bottom: 14px; } .pol__agora::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #E5484D; } .pol__agora.is-on::before { background: #2fa865; }
+    .pol__horas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; } .pol__horas .in { width: auto; } .pol__horas[hidden] { display: none; }
+    @media (max-width: 560px) { .ig__seg--pol { grid-auto-flow: row; } }
     .st--desc { background: rgba(229,83,61,.12); color: #e5533d; }
     .ig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 22px; align-items: start; }
     .ig__prev { position: sticky; top: 86px; }
@@ -508,7 +516,7 @@
         <div class="f"><label>Página</label>
           <select class="in" data-pagina-sel>
             <option value="quem-somos">Quem somos</option><option value="expediente">Expediente</option><option value="codigo-de-etica">Código de ética</option>
-            <option value="trabalhe-conosco">Trabalhe conosco</option><option value="anuncie">Anuncie</option><option value="contato">Contato / Envie sua pauta</option>
+            <option value="trabalhe-conosco">Trabalhe conosco</option><option value="contato">Contato / Envie sua pauta</option>
             <option value="correcoes">Correções</option><option value="privacidade">Política de privacidade</option>
           </select></div>
         <div class="f"><label>Título</label><input class="in" name="titulo" required></div>
@@ -558,6 +566,19 @@
   <main class="p-cfg" data-aba-view="anuncios" hidden>
     <h1>Anúncios</h1>
     <p class="sub">Escolha o que aparece em cada espaço de publicidade do site: a chamada padrão “Anuncie aqui”, a imagem de um anunciante (com link), um código de rede de anúncios (ex.: Google AdSense) ou nada. As imagens prontas de “Anuncie aqui” estão na pasta <b>marca</b> do computador.</p>
+    <form class="p-card" data-tabela-form>
+      <h2>Manual do anunciante <small>tamanhos, gabaritos e valores numa página para mandar ao cliente</small></h2>
+      <div class="p-save" style="margin-bottom:18px"><a class="btn btn--primary btn--sm" href="anuncie.html" target="_blank">Abrir o manual</a><button type="button" class="btn btn--ghost btn--sm" data-tabela-copiar>Copiar link para o cliente</button></div>
+      <div class="tab-precos" data-tabela-lista></div>
+      <small style="display:block;margin:10px 0 16px;color:var(--muted)">Formato sem valor aparece como “Sob consulta”. Desmarque para tirar do manual. Você também pode escrever um texto, como “a combinar”.</small>
+      <div class="grid2">
+        <div class="f"><label>WhatsApp comercial</label><input class="in" name="whatsapp" inputmode="tel" placeholder="(68) 99999-0000"></div>
+        <div class="f"><label>E-mail comercial</label><input class="in" name="email" type="email" placeholder="comercial@…"></div>
+      </div>
+      <div class="f"><label>Condições (opcional)</label><textarea class="in" name="condicoes" rows="3" placeholder="Forma de pagamento, prazo para enviar a arte, desconto para mais de um espaço…"></textarea></div>
+      <div class="p-save"><button class="btn btn--primary btn--sm">Salvar tabela</button><button type="button" class="btn btn--ghost btn--sm" data-tabela-sugestao>Preencher com valores sugeridos</button><span class="msg" data-tabela-msg aria-live="polite"></span></div>
+    </form>
+    <h2 style="font-size:20px;margin:28px 0 14px">Anúncios no ar</h2>
     <form data-anuncios-form>
       <div data-anuncios-lista></div>
       <div class="actions"><button class="btn btn--primary">Salvar anúncios <span class="btn__arrow"><svg><use href="#i-arrow"/></svg></span></button><span class="msg grow" data-anuncios-msg></span></div>
@@ -654,13 +675,25 @@
   <!-- ========== ROBÔ ========== -->
   <main class="p-cfg" data-aba-view="robo" hidden>
     <h1>Robô de notícias</h1>
-    <p class="sub">De hora em hora, o robô lê fontes do Acre, descarta o que é sensacionalista, irrelevante ou repetido, reescreve com palavras próprias, cita e linka a fonte e <b>publica sozinho</b>. Só fica na <b>fila de revisão</b> (Notícias → Para revisar): acusação de crime com nome de pessoa, caso com menor de idade, mortes e tragédias e conteúdo eleitoral em período de campanha.</p>
+    <p class="sub">De hora em hora, o robô lê fontes do Acre, descarta o que é sensacionalista, irrelevante ou repetido, reescreve com palavras próprias, cita e linka a fonte e <b>publica sozinho</b>. Só fica na <b>fila de revisão</b> (Notícias → Para revisar): acusação de crime com nome de pessoa, caso com menor de idade, suicídio e conteúdo eleitoral em período de campanha. Mortes e tragédias também ficam na fila quando as policiais estão travadas.</p>
+    <div class="p-card" data-policial>
+      <h2>Notícias policiais mais fortes</h2>
+      <div class="pol__agora" data-pol-agora aria-live="polite">Carregando…</div>
+      <div class="ig__seg ig__seg--pol" role="group" aria-label="Notícias policiais mais fortes">
+        <button type="button" data-pol="liberado">Liberadas<small>o dia todo</small></button>
+        <button type="button" data-pol="horario">Por horário<small>eu escolho as horas</small></button>
+        <button type="button" data-pol="travado">Travadas<small>só o filtro normal</small></button>
+      </div>
+      <div class="pol__horas" data-pol-horas hidden>Liberar das <select class="in" data-pol-de aria-label="Hora de liberar"></select> até as <select class="in" data-pol-ate aria-label="Hora de travar"></select> <span style="color:var(--muted);font-size:13.5px">horário do Acre</span></div>
+      <span class="msg" data-pol-msg aria-live="polite" style="display:block;margin-top:12px"></span>
+      <small style="display:block;margin-top:8px;color:var(--muted);line-height:1.6">Liberadas: homicídios, prisões, operações, assaltos e acidentes graves são publicados sozinhos, com texto sóbrio e sem nome de suspeito ou vítima. Continuam sempre na fila de revisão: acusação com nome de pessoa, caso com menor de idade e suicídio. A mudança vale a partir da próxima rodada, na hora cheia (às 7h não há rodada de notícias).</small>
+    </div>
     <form class="p-card" data-bloco="robo">
       <h2>Configuração</h2>
       <div class="grid2">
         <div class="f"><label>Robô</label><select class="in" name="ativo"><option value="sim">Ligado</option><option value="nao">Pausado</option></select></div>
         <div class="f"><label>Máximo de matérias por rodada</label><input class="in" name="max_rodada" type="number" min="1" max="4" placeholder="4"><small>De 1 a 4 (limite do plano grátis). O robô roda de hora em hora.</small></div>
-        <div class="f"><label>Rigor do filtro</label><select class="in" name="rigor"><option value="normal">Normal: policial de rotina fica de fora</option><option value="leve">Leve: aceita policial informativo, barra só o chocante</option><option value="rigoroso">Rigoroso: quase nada de policial</option></select><small>Se o robô estiver barrando demais, use “Leve”.</small></div>
+        <div class="f"><label>Rigor do filtro</label><select class="in" name="rigor"><option value="normal">Normal: policial de rotina fica de fora</option><option value="leve">Leve: aceita policial informativo, barra só o chocante</option><option value="rigoroso">Rigoroso: quase nada de policial</option></select><small>Vale quando as notícias policiais mais fortes estão travadas.</small></div>
         <div class="f"><label>Publicação</label><select class="in" name="oficiais"><option value="publicar">Automática: publica sozinho, segura só os casos sensíveis</option><option value="rascunho">Tudo vira rascunho para eu revisar</option></select><small>As regras de nunca copiar texto, sempre citar a fonte e não repetir notícia valem sempre.</small></div>
         <div class="f"><label>Autor das matérias do robô</label><input class="in" name="autor" placeholder="Redação Origem 68"></div>
       </div>
@@ -922,10 +955,11 @@
   iniciar();
 })();
 </script>
-<script src="assets/js/painel-site.js?v=20"></script>
-<script src="assets/js/painel-extra.js?v=19"></script>
+<script src="assets/js/painel-site.js?v=21"></script>
+<script src="assets/js/anuncie-formatos.js?v=1"></script>
+<script src="assets/js/painel-extra.js?v=20"></script>
 <script src="assets/js/painel-dash.js?v=19"></script>
-<script src="assets/js/painel-audiencia.js?v=19"></script>
+<script src="assets/js/painel-audiencia.js?v=20"></script>
 <script src="assets/js/ig-arte.js?v=19"></script>
 <script src="assets/js/painel-insta.js?v=20"></script>
 </body>

@@ -126,6 +126,7 @@
   async function carregarRobo() {
     const f = $('form[data-bloco="robo"]');
     try { if (!blocos) blocos = await api.blocos(); preencherForm(f, blocos.robo || {}); } catch (_) {}
+    desenharPolicial();
     if (!fontesCarregadas) carregarFontes();
     const box = $('[data-robo-lista]');
     try {
@@ -148,6 +149,38 @@
     if (!r.ok) throw new Error(d.erro || 'O robô não respondeu.');
     return d;
   }
+  /* ---------- notícias policiais mais fortes: liberar, travar ou deixar por horário ---------- */
+  const horas = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${h}h</option>`).join('');
+  const polDe = $('[data-pol-de]'), polAte = $('[data-pol-ate]');
+  polDe.innerHTML = horas; polAte.innerHTML = horas;
+  const polMsg = (t, tipo) => { const m = $('[data-pol-msg]'); m.textContent = t; m.className = 'msg' + (tipo ? ' is-' + tipo : ''); };
+  function desenharPolicial() {
+    const c = (blocos && blocos.robo) || {}, modo = c.policial || 'liberado';
+    const de = +(c.policial_de || 20), ate = +(c.policial_ate || 0), h = new Date(Date.now() - 5 * 3600e3).getUTCHours();
+    polDe.value = de; polAte.value = ate;
+    $$('[data-pol]').forEach(b => { const on = b.dataset.pol === modo; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $('[data-pol-horas]').hidden = modo !== 'horario';
+    const aberto = modo === 'liberado' || (modo === 'horario' && de !== ate && (de < ate ? h >= de && h < ate : h >= de || h < ate));
+    const el = $('[data-pol-agora]'); el.classList.toggle('is-on', aberto);
+    el.textContent = 'Agora: ' + (aberto ? 'liberadas' : 'travadas') + (modo === 'horario' ? (aberto ? `, até as ${ate}h` : `, até as ${de}h`) : '');
+  }
+  async function salvarPolicial(mudou) {
+    if (mudou.policial_de !== undefined && mudou.policial_de === mudou.policial_ate) { polMsg('Escolha horas diferentes para liberar e para travar.', 'err'); return; }
+    polMsg('Salvando…');
+    try {
+      const novos = await api.blocos(); // lê de novo para não apagar outra configuração do robô
+      const robo = { ...(novos.robo || {}), ...mudou };
+      await api.salvarBloco('robo', robo);
+      blocos = { ...(blocos || novos), robo };
+      desenharPolicial(); polMsg('Salvo. Vale a partir da próxima rodada do robô.', 'ok');
+    } catch (e) { polMsg(e.message, 'err'); }
+  }
+  $('[data-policial]').addEventListener('click', e => {
+    const b = e.target.closest('[data-pol]'); if (!b) return;
+    salvarPolicial(b.dataset.pol === 'horario' ? { policial: 'horario', policial_de: polDe.value, policial_ate: polAte.value } : { policial: b.dataset.pol });
+  });
+  [polDe, polAte].forEach(s => s.addEventListener('change', () => salvarPolicial({ policial: 'horario', policial_de: polDe.value, policial_ate: polAte.value })));
+
   const roboMsg = (t, tipo) => { const m = $('[data-robo-msg]'); m.textContent = t; m.className = 'msg' + (tipo ? ' is-' + tipo : ''); };
   const AVISO_COTA = 'A cota grátis de IA de hoje acabou (os “neurônios”). Ela renova todos os dias às 19h, horário do Acre; o robô volta sozinho na rodada seguinte.';
 

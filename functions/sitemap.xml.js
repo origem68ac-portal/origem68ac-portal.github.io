@@ -11,6 +11,7 @@ export async function onRequest() {
     `<url><loc>${SITE}/</loc><lastmod>${noticias[0] ? noticias[0].publicado_em : hoje}</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>`,
     `<url><loc>${SITE}/lista</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>`,
     `<url><loc>${SITE}/ofertas</loc><changefreq>daily</changefreq><priority>0.5</priority></url>`,
+    `<url><loc>${SITE}/anuncie</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
     ...noticias.filter(n => n.slug).map(n =>
       `<url><loc>${SITE}/artigo?n=${esc(encodeURIComponent(n.slug))}</loc>${n.publicado_em ? `<lastmod>${esc(n.publicado_em)}</lastmod>` : ''}<priority>0.7</priority></url>`)
   ];

@@ -580,6 +580,8 @@ html.story-aberto { overflow: hidden; }
 /* =========================================================
    Responsivo
    ========================================================= */
+@media (max-width: 1400px) { .nav a { padding: 8px 9px; font-size: 13px; } }
+@media (max-width: 1240px) { .header__cta { display: none; } }
 @media (max-width: 1180px) {
   .nav a { padding: 8px 10px; font-size: 13px; }
   .tiles { grid-template-columns: repeat(2, 1fr); }

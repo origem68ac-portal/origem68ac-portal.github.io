@@ -69,6 +69,37 @@
     catch (err) { msgA(err.message, 'err'); }
   });
 
+  /* ---------- Tabela de preços do manual do anunciante (bloco "anuncie") ---------- */
+  const ft = $('[data-tabela-form]'), FA = window.O68Formatos;
+  const msgT = (t, tipo) => { const m = $('[data-tabela-msg]'); m.textContent = t; m.className = 'msg' + (tipo ? ' is-' + tipo : ''); };
+  function desenharTabela(d) {
+    const it = d.itens || {};
+    $('[data-tabela-lista]').innerHTML = FA.grupos.map(g => `<div class="tab-precos__l tab-precos__h"><b>${esc(g.nome)}</b>${g.un.map(u => `<span>R$ por ${u}</span>`).join('')}</div>` + FA.lista.filter(f => f.g === g.id).map(f => {
+      const v = it[f.id] || {}, on = v.mostrar !== 'nao';
+      return `<div class="tab-precos__l${on ? '' : ' is-off'}" data-item="${f.id}"><label><input type="checkbox" data-t="mostrar"${on ? ' checked' : ''}><span>${esc(f.nome)}<small>${FA.tam(f.d)}${f.m ? ` · celular ${FA.tam(f.m)}` : ''}</small></span></label>${g.un.map((u, i) => `<input class="in" data-t="v${i + 1}" inputmode="decimal" placeholder="Sob consulta" aria-label="${esc(f.nome)}: valor por ${u}" value="${esc(v['v' + (i + 1)] || '')}">`).join('')}</div>`;
+    }).join('')).join('');
+    ['whatsapp', 'email', 'condicoes'].forEach(k => { ft.elements[k].value = d[k] || ''; });
+  }
+  ft.addEventListener('change', e => { if (e.target.dataset.t === 'mostrar') e.target.closest('[data-item]').classList.toggle('is-off', !e.target.checked); });
+  $('[data-tabela-sugestao]').addEventListener('click', () => {
+    if ($$('[data-item] input.in', ft).some(i => i.value.trim()) && !confirm('Trocar os valores preenchidos pelos sugeridos?')) return;
+    FA.lista.forEach(f => f.sug.forEach((v, i) => { $(`[data-item="${f.id}"] [data-t="v${i + 1}"]`, ft).value = v; }));
+    msgT('São só um ponto de partida: ajuste ao seu preço e clique em “Salvar tabela”.');
+  });
+  $('[data-tabela-copiar]').addEventListener('click', async () => {
+    const link = new URL('anuncie', location.href.replace(/[^/]*$/, '')).href;
+    try { await navigator.clipboard.writeText(link); msgT('Link copiado: ' + link, 'ok'); } catch (_) { msgT(link); }
+  });
+  ft.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = { itens: {} };
+    ['whatsapp', 'email', 'condicoes'].forEach(k => { d[k] = ft.elements[k].value.trim(); });
+    if (d.whatsapp && d.whatsapp.replace(/\D/g, '').length < 10) return msgT('Coloque o WhatsApp com o DDD.', 'err');
+    $$('[data-item]', ft).forEach(l => { const o = { mostrar: $('[data-t="mostrar"]', l).checked ? 'sim' : 'nao' }; $$('input.in', l).forEach(i => { o[i.dataset.t] = i.value.trim(); }); d.itens[l.dataset.item] = o; });
+    msgT('Salvando…');
+    try { await api.salvarBloco('anuncie', d); msgT('Tabela salva. O manual já mostra estes valores.', 'ok'); } catch (err) { msgT(err.message, 'err'); }
+  });
+
   /* ---------- Ofertas ---------- */
   const fo = $('[data-oferta-form]');
   let ofertas = [], atual = null;
@@ -167,7 +198,7 @@
   // carrega quando a aba é aberta
   $('[data-abas]').addEventListener('click', async e => {
     const b = e.target.closest('[data-aba]'); if (!b) return;
-    if (b.dataset.aba === 'anuncios') { try { anuncios = (await api.blocos()).anuncios || {}; } catch (_) {} desenharAnuncios(); }
+    if (b.dataset.aba === 'anuncios') { let tb = {}; try { const bl = await api.blocos(); anuncios = bl.anuncios || {}; tb = bl.anuncie || {}; } catch (_) {} desenharAnuncios(); desenharTabela(tb); }
     if (b.dataset.aba === 'ofertas') { abrirOferta(null); carregarOfertas(); afil = null; codigosML(); }
   });
 })();

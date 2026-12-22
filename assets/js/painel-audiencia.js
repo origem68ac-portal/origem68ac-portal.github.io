@@ -176,7 +176,7 @@
   <div><b>Conteúdo patrocinado</b>Matéria sobre a sua empresa, com a linguagem do portal.</div>
   <div><b>Ofertas e redes</b>Destaque na vitrine de ofertas, no Instagram e no canal do Telegram.</div>
 </div>
-<div class="rodape"><span><b>Origem 68</b> · origem68.pages.dev</span><span>${contato || 'Fale com a redação para valores e disponibilidade.'}</span></div>
+<div class="rodape"><span><b>Origem 68</b> · Tamanhos e valores: origem68.pages.dev/anuncie</span><span>${contato || 'Fale com a redação para valores e disponibilidade.'}</span></div>
 <button class="imprimir" onclick="print()">Salvar em PDF / imprimir</button>
 </body></html>`);
     janela.document.close();
