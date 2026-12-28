@@ -207,6 +207,18 @@
     @media (max-width: 560px) { .ig__seg--pol { grid-auto-flow: row; } }
     .st--desc { background: rgba(229,83,61,.12); color: #e5533d; }
     .ig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 22px; align-items: start; }
+    .cal__nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 12px; } .cal__nav b { font-size: 16px; text-align: center; }
+    .cal__dia { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line-2); } .cal__dia > div:first-child { font-weight: 600; } .cal__dia > div:first-child small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; } .cal__dia.is-hoje > div:first-child { color: var(--accent-text); } .cal__dia.is-vazio { color: var(--muted); }
+    .cal__lista { display: grid; gap: 10px; }
+    .cal__post { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px 10px 10px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); }
+    .cal__mini { width: 58px; height: 72px; border-radius: 8px; object-fit: cover; background: #000; display: block; }
+    .cal__post b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cal__post p { font-size: 13px; color: var(--muted); margin: 3px 0 6px; } .cal__post .cal__erro { color: #E5484D; overflow-wrap: anywhere; } .cal__post .st { display: inline-block; max-width: none; white-space: normal; }
+    .cal__bts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .cal__dlg { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 22px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--bg-2); color: var(--text); overflow: auto; } .cal__dlg::backdrop { background: rgba(0, 0, 0, .65); } .cal__dlg .in { background: var(--bg); }
+    .cal__dcab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; } .cal__dcab h2 { font-size: 20px; }
+    .cal__duas { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; }
+    .cal__midia { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; } .cal__midia figure { position: relative; margin: 0; } .cal__midia img, .cal__midia video { display: block; width: 100%; border-radius: 10px; background: #000; } .cal__midia figure button { position: absolute; top: 6px; right: 6px; padding: 5px 9px; border-radius: 8px; background: rgba(0, 0, 0, .75); color: #fff; font-size: 12px; font-weight: 600; }
+    @media (max-width: 720px) { .cal__duas, .cal__dia { grid-template-columns: minmax(0, 1fr); } .cal__dia { gap: 8px; } .cal__post { grid-template-columns: 58px minmax(0, 1fr); } .cal__bts { grid-column: 1 / -1; justify-content: flex-start; } .cal__midia { max-width: 270px; } .cal__nav { flex-wrap: wrap; } .cal__nav b { order: -1; flex: 1 0 100%; } }
     .ig__prev { position: sticky; top: 86px; }
     .ig__tela { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-2); background: var(--bg-2); }
     .ig__tela canvas { display: block; width: 100%; height: auto; }
@@ -262,6 +274,7 @@
       <button data-aba="geral">Visão geral</button>
       <button data-aba="audiencia">Audiência</button>
       <button class="is-on" data-aba="noticias">Notícias</button>
+      <button data-aba="calendario">Calendário</button>
       <button data-aba="site">Capa e site</button>
       <button data-aba="anuncios">Anúncios</button>
       <button data-aba="ofertas">Ofertas</button>
@@ -672,6 +685,42 @@
     </div>
   </main>
 
+  <!-- ========== CALENDÁRIO ========== -->
+  <main class="p-cfg cal" data-aba-view="calendario" hidden>
+    <h1>Calendário de posts</h1>
+    <p class="sub">O robô posta no Instagram o que estiver <b>aprovado</b>, na hora marcada (com até 5 minutos de diferença). Rascunho não vai ao ar.</p>
+    <div class="p-save" style="margin-bottom:16px">
+      <button type="button" class="btn btn--primary btn--sm" data-cal-novo>Agendar post</button>
+      <button type="button" class="btn btn--ghost btn--sm" data-cal-todos hidden></button>
+      <span class="msg" data-cal-msg aria-live="polite"></span>
+    </div>
+    <div data-cal-pend></div>
+    <div class="cal__nav"><button type="button" class="btn btn--ghost btn--sm" data-cal-sem="-1">Semana anterior</button><b data-cal-periodo></b><button type="button" class="btn btn--ghost btn--sm" data-cal-sem="1">Próxima semana</button></div>
+    <div data-cal-dias><p style="color:var(--muted)">Carregando…</p></div>
+    <dialog class="cal__dlg" data-cal-dlg aria-label="Post do calendário">
+      <form data-cal-form>
+        <div class="cal__dcab"><h2 data-cal-tit>Agendar post</h2><button type="button" class="btn btn--ghost btn--sm" data-cal-fechar>Fechar</button></div>
+        <div class="cal__duas">
+          <div>
+            <div class="cal__midia" data-cal-midia></div>
+            <label class="btn btn--ghost btn--sm" style="cursor:pointer;margin-top:10px"><span data-cal-envio>Enviar imagem ou vídeo</span><input type="file" accept="image/*,video/mp4" multiple data-cal-arq hidden></label>
+            <small style="display:block;margin-top:8px;color:var(--muted)">Imagem ou vídeo MP4 de até 24 MB. Para carrossel, escolha de 2 a 10 imagens.</small>
+          </div>
+          <div>
+            <div class="ig__seg" style="margin-bottom:16px"><button type="button" data-cal-tipo="feed">Feed</button><button type="button" data-cal-tipo="carrossel">Carrossel</button><button type="button" data-cal-tipo="reels">Reels</button><button type="button" data-cal-tipo="stories">Stories</button></div>
+            <div class="grid2"><div class="f"><label for="cal-dia">Dia</label><input class="in" type="date" id="cal-dia" name="dia" required></div><div class="f"><label for="cal-hora">Hora (Acre)</label><input class="in" type="time" id="cal-hora" name="hora" required></div></div>
+            <div class="f"><label for="cal-nome">Nome para você se achar</label><input class="in" id="cal-nome" name="titulo" maxlength="140" placeholder="Ex.: Achados do dia"></div>
+            <div class="f"><label for="cal-leg">Legenda</label><textarea class="in" id="cal-leg" name="legenda" rows="8" maxlength="2200"></textarea><small data-cal-dica></small></div>
+            <label class="ig__check" style="margin:0 0 12px"><input type="checkbox" name="telegram"> Mandar também no canal do Telegram</label>
+            <div class="f" data-cal-link hidden><label for="cal-lk">Link clicável no Telegram (opcional)</label><input class="in" id="cal-lk" name="link" type="url" placeholder="https://"></div>
+          </div>
+        </div>
+        <span class="msg" data-cal-fmsg aria-live="polite" style="display:block;margin:6px 0 10px"></span>
+        <div class="p-save" data-cal-acoes></div>
+      </form>
+    </dialog>
+  </main>
+
   <!-- ========== ROBÔ ========== -->
   <main class="p-cfg" data-aba-view="robo" hidden>
     <h1>Robô de notícias</h1>
@@ -955,12 +1004,13 @@
   iniciar();
 })();
 </script>
-<script src="assets/js/painel-site.js?v=21"></script>
+<script src="assets/js/painel-site.js?v=22"></script>
 <script src="assets/js/anuncie-formatos.js?v=1"></script>
 <script src="assets/js/painel-extra.js?v=20"></script>
 <script src="assets/js/painel-dash.js?v=19"></script>
 <script src="assets/js/painel-audiencia.js?v=20"></script>
 <script src="assets/js/ig-arte.js?v=19"></script>
 <script src="assets/js/painel-insta.js?v=20"></script>
+<script src="assets/js/painel-calendario.js?v=1"></script>
 </body>
 </html>
